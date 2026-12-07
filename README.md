@@ -5,6 +5,9 @@
 When will the ISS (or Hubble, or Tiangong) fly over you, where should you look, and will you see it?
 Predictions from public CelesTrak data, with **measured accuracy**.
 
+**[Live demo](https://satellite-passes.onrender.com)** (free instance: the first load can take about a minute.
+CelesTrak does not answer this host, so the demo currently runs on the bundled snapshot of 7 December 2026.)
+
 ![Demo](docs/demo.gif)
 
 ## Accuracy
