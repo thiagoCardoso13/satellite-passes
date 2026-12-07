@@ -80,4 +80,14 @@ def test_bad_download_falls_back_to_the_snapshot_without_retrying(tmp_path, resp
     catalogue = mock_catalogue(tmp_path, handler)
     assert 25544 in catalogue.satellites()
     assert 25544 in catalogue.satellites()
-    assert len(calls) == 2 and not list(tmp_path.glob("*.json"))
+    assert len(calls) == 4 and not list(tmp_path.glob("*.json"))
+
+
+def test_uses_the_mirror_when_celestrak_does_not_answer(tmp_path):
+    def handler(request):
+        if request.url.host == "celestrak.org":
+            raise httpx.ConnectTimeout("timed out")
+        return httpx.Response(200, text=(SNAPSHOT_DIR / "stations.json").read_text())
+
+    mock_catalogue(tmp_path, handler).satellites()
+    assert sorted(p.name for p in tmp_path.glob("*.json")) == ["stations.json", "visual.json"]

@@ -1,0 +1,24 @@
+name: Orbital data
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download from CelesTrak and publish on the data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir out && cd out
+          for group in stations visual; do
+            curl -fsS --retry 3 -A satpass/0.1 "https://celestrak.org/NORAD/elements/gp.php?GROUP=$group&FORMAT=json" -o $group.json
+            python3 -c "import json,sys; assert json.load(open(sys.argv[1]))[0]['NORAD_CAT_ID']" $group.json
+          done
+          git init -q -b data
+          git add stations.json visual.json
+          git -c user.name=github-actions -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Orbital data"
+          git push -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" data

@@ -12,6 +12,8 @@ from sgp4 import omm
 from sgp4.api import Satrec
 
 URL = "https://celestrak.org/NORAD/elements/gp.php"
+# CelesTrak does not answer some cloud hosts; a scheduled workflow keeps a copy on the `data` branch.
+MIRROR = "https://raw.githubusercontent.com/thiagoCardoso13/satellite-passes/data"
 GROUPS = ("stations", "visual")
 MIN_REFRESH_SECONDS = 2 * 3600  # CelesTrak updates GP data every two hours
 SNAPSHOT_DIR = Path(__file__).parent / "snapshot"
@@ -44,24 +46,32 @@ class Catalogue:
     def __init__(self, cache_dir: Path, offline: bool = False, client: httpx.Client | None = None):
         self.cache_dir = cache_dir
         self.offline = offline
-        self.client = client or httpx.Client(timeout=20, headers={"User-Agent": "satpass/0.1"})
+        self.client = client or httpx.Client(
+            timeout=httpx.Timeout(15, connect=5), headers={"User-Agent": "satpass/0.1"}
+        )
         self._attempted: dict[str, float] = {}
+
+    def _fetch(self, url: str, params: dict | None = None) -> str | None:
+        try:
+            response = self.client.get(url, params=params)
+            response.raise_for_status()
+            parse(response.json())  # never replace a good copy with an unreadable one
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+            log.warning("could not download %s: %s", url, error)
+            return None
+        return response.text
 
     def _download(self, group: str, path: Path) -> None:
         now = time.time()
         if now - self._attempted.get(group, 0) < MIN_REFRESH_SECONDS:
             return
         self._attempted[group] = now
-        try:
-            response = self.client.get(URL, params={"GROUP": group, "FORMAT": "json"})
-            response.raise_for_status()
-            parse(response.json())  # never replace a good copy with an unreadable one
-        except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
-            log.warning("could not refresh %s: %s", group, error)
+        text = self._fetch(URL, {"GROUP": group, "FORMAT": "json"}) or self._fetch(f"{MIRROR}/{group}.json")
+        if text is None:
             return
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")
-        temporary.write_text(response.text)
+        temporary.write_text(text)
         temporary.replace(path)
 
     def _records(self, group: str) -> list[dict]:

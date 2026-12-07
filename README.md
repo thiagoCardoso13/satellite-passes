@@ -5,8 +5,7 @@
 When will the ISS (or Hubble, or Tiangong) fly over you, where should you look, and will you see it?
 Predictions from public CelesTrak data, with **measured accuracy**.
 
-**[Live demo](https://satellite-passes.onrender.com)** (free instance: the first load can take about a minute.
-CelesTrak does not answer this host, so the demo currently runs on the bundled snapshot of 7 December 2026.)
+**[Live demo](https://satellite-passes.onrender.com)** (free instance: the first load can take about a minute.)
 
 ![Demo](docs/demo.gif)
 
@@ -34,7 +33,8 @@ One satellite and one set of elements, so read it as an order of magnitude. Full
 
 - **Data**: OMM (JSON) rather than TLE, whose 5-digit catalogue number is running out. Cached and refreshed at
   most every 2 hours; if CelesTrak is unreachable, the last copy (or a bundled snapshot) is used and the page shows
-  how old the data is.
+  how old the data is. CelesTrak does not answer the demo's host, so a scheduled workflow copies the data to the
+  `data` branch, which the app uses as a second source.
 - **Search**: elevation sampled every 30 s to find peaks, then golden-section search for the highest point and
   bisection for rise and set.
 - **Visible**: the satellite is in sunlight while the Sun is more than 6° below your horizon.
