@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t satpass .
+      - run: |
+          docker run -d -p 8000:8000 -e SATPASS_OFFLINE=1 satpass
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS localhost:8000/healthz
+          curl -fsS "localhost:8000/api/passes?norad_id=25544&lat=38.27&lon=-0.70" | grep -q rise
+          curl -fsS localhost:8000/ | grep -q "Satellite passes"

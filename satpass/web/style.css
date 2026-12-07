@@ -1,0 +1,27 @@
+:root { color-scheme: dark; --bg: #0b1020; --card: #141b30; --line: #2a3454; --text: #e8ecf8; --muted: #9aa5c4; --accent: #6ea8fe; --lit: #ffd166; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 24px 16px; }
+h1 { margin: 0; font-size: 28px; } h2 { margin: 0 0 4px; font-size: 17px; }
+header p, .hint, footer { color: var(--muted); margin-top: 4px; }
+form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+label.check { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; }
+input, select, button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+input[type=number] { width: 120px; }
+button { background: var(--accent); border-color: var(--accent); color: #08101f; font-weight: 600; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+.grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.scroll { max-height: 340px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr:focus, tr[aria-selected=true] { background: #22305a; }
+.badge { color: var(--lit); font-size: 12px; }
+#sky { width: 100%; max-height: 340px; }
+#sky circle.ring, #sky line { fill: none; stroke: var(--line); }
+#sky text { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+#map { height: 380px; border-radius: 6px; }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satellite passes</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Satellite passes</h1>
+      <p>When will it fly over you? Computed from public orbital data (CelesTrak) with SGP4.</p>
+    </header>
+    <form id="form">
+      <label>Satellite <select id="satellite"></select></label>
+      <label>Latitude <input id="lat" type="number" step="any" min="-90" max="90" value="38.2669" required></label>
+      <label>Longitude <input id="lon" type="number" step="any" min="-180" max="180" value="-0.6985" required></label>
+      <label>Min. elevation <input id="elevation" type="number" min="0" max="80" value="10" required></label>
+      <label class="check"><input id="visible" type="checkbox"> Visible to the eye only</label>
+      <button type="submit">Show passes</button>
+      <button type="button" id="locate" class="secondary">Use my location</button>
+    </form>
+    <p id="status" role="status"></p>
+    <div class="grid">
+      <section class="card">
+        <h2>Next 5 days</h2>
+        <p class="hint">Times in your time zone. Select a pass to draw it.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Rise</th><th>Duration</th><th>Max</th><th>Direction</th><th></th></tr></thead>
+            <tbody id="passes"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Sky view</h2>
+        <p class="hint" id="skylabel">Centre is straight up, the edge is the horizon.</p>
+        <svg id="sky" viewBox="-120 -120 240 240" role="img" aria-label="Path of the pass across the sky"></svg>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Ground track, next 100 minutes</h2>
+      <div id="map"></div>
+    </section>
+    <footer id="data"></footer>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
